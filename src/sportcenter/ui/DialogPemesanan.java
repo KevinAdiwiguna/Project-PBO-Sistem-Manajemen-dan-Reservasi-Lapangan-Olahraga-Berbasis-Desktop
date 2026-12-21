@@ -2,6 +2,7 @@ package sportcenter.ui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -15,11 +16,13 @@ import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
+import javax.swing.JTextField;
 
 import sportcenter.model.Fasilitas;
 import sportcenter.model.JenisPembayaran;
@@ -29,11 +32,12 @@ import sportcenter.service.SlotTidakTersediaException;
 import sportcenter.service.SportCenterService;
 import sportcenter.util.Format;
 
-/** Dialog untuk memilih tanggal, jam, durasi, dan metode pembayaran. */
+/** Dialog untuk mengisi nama pelanggan, jadwal, dan metode pembayaran. */
 public class DialogPemesanan extends JDialog {
 
     private final SportCenterService service = SportCenterService.getInstance();
     private final Fasilitas fasilitas;
+    private final JTextField kolomNama = new JTextField();
     private final JComboBox<String> comboTanggal = new JComboBox<>();
     private final JComboBox<String> comboJam = new JComboBox<>();
     private final JComboBox<String> comboDurasi = new JComboBox<>(
@@ -50,7 +54,7 @@ public class DialogPemesanan extends JDialog {
     public DialogPemesanan(Window owner, Fasilitas fasilitas) {
         super(owner, "Pemesanan " + fasilitas.getNama(), ModalityType.APPLICATION_MODAL);
         this.fasilitas = fasilitas;
-        setSize(590, 510);
+        setSize(590, 560);
         setResizable(false);
         setLocationRelativeTo(owner);
         setLayout(new BorderLayout());
@@ -60,6 +64,8 @@ public class DialogPemesanan extends JDialog {
         add(buatForm(), BorderLayout.CENTER);
         add(buatTombol(), BorderLayout.SOUTH);
 
+        Ui.gayaField(kolomNama);
+        kolomNama.setPreferredSize(new Dimension(320, 34));
         isiTanggal();
         isiMetode();
         comboTanggal.addActionListener(e -> muatJam(true));
@@ -81,7 +87,7 @@ public class DialogPemesanan extends JDialog {
         header.add(ikon, BorderLayout.WEST);
 
         JPanel tengah = Ui.transparan();
-        tengah.setLayout(new javax.swing.BoxLayout(tengah, javax.swing.BoxLayout.Y_AXIS));
+        tengah.setLayout(new BoxLayout(tengah, BoxLayout.Y_AXIS));
         JLabel nama = Ui.label(fasilitas.getNama(), Theme.font(Font.BOLD, 17), Color.WHITE);
         JLabel info = Ui.label(fasilitas.getKategori().getLabel() + "  •  "
                         + fasilitas.getRentangJam() + " WITA",
@@ -107,46 +113,17 @@ public class DialogPemesanan extends JDialog {
         gbc.anchor = GridBagConstraints.WEST;
 
         int baris = 0;
-        gbc.gridy = baris;
-        gbc.gridx = 0;
-        gbc.weightx = 0;
-        form.add(Ui.mono("TANGGAL", 9), gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 1;
-        form.add(comboTanggal, gbc);
-        baris++;
-
-        gbc.gridy = baris;
-        gbc.gridx = 0;
-        gbc.weightx = 0;
-        form.add(Ui.mono("JAM MULAI", 9), gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 1;
-        form.add(comboJam, gbc);
-        baris++;
-
-        gbc.gridy = baris;
-        gbc.gridx = 0;
-        gbc.weightx = 0;
-        form.add(Ui.mono("DURASI", 9), gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 1;
-        form.add(comboDurasi, gbc);
-        baris++;
+        tambahBaris(form, gbc, baris++, "NAMA PELANGGAN", kolomNama);
+        tambahBaris(form, gbc, baris++, "TANGGAL", comboTanggal);
+        tambahBaris(form, gbc, baris++, "JAM MULAI", comboJam);
+        tambahBaris(form, gbc, baris++, "DURASI", comboDurasi);
 
         gbc.gridy = baris++;
         gbc.gridx = 0;
         gbc.gridwidth = 2;
         form.add(labelInfo, gbc);
-        gbc.gridwidth = 1;
 
-        gbc.gridy = baris++;
-        gbc.gridx = 0;
-        gbc.weightx = 0;
-        form.add(Ui.mono("METODE BAYAR", 9), gbc);
-        gbc.gridx = 1;
-        gbc.weightx = 1;
-        form.add(comboMetode, gbc);
+        tambahBaris(form, gbc, baris++, "METODE BAYAR", comboMetode);
 
         gbc.gridy = baris++;
         gbc.gridx = 0;
@@ -156,14 +133,10 @@ public class DialogPemesanan extends JDialog {
         form.add(labelMetode, gbc);
 
         gbc.gridy = baris++;
-        gbc.gridx = 0;
-        gbc.gridwidth = 2;
-        gbc.weightx = 1;
         form.add(labelError, gbc);
 
         gbc.gridy = baris++;
-        gbc.gridx = 0;
-        gbc.gridwidth = 2;
+        gbc.weightx = 1;
         JPanel total = new JPanel(new BorderLayout());
         total.setBackground(Theme.NAVY);
         total.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
@@ -173,9 +146,7 @@ public class DialogPemesanan extends JDialog {
         labelTotal.setForeground(Theme.GOLD);
         form.add(total, gbc);
 
-        gbc.gridy = baris;
-        gbc.gridx = 0;
-        gbc.gridwidth = 2;
+        gbc.gridy = baris++;
         JTextArea catatan = new JTextArea("Pembayaran masih berupa simulasi untuk "
                 + "kebutuhan project. Slot langsung terkunci setelah pembayaran selesai.");
         catatan.setEditable(false);
@@ -198,13 +169,25 @@ public class DialogPemesanan extends JDialog {
         return form;
     }
 
+    private void tambahBaris(JPanel form, GridBagConstraints gbc, int baris,
+                             String label, Component komponen) {
+        gbc.gridy = baris;
+        gbc.gridx = 0;
+        gbc.weightx = 0;
+        gbc.gridwidth = 1;
+        form.add(Ui.mono(label, 9), gbc);
+        gbc.gridx = 1;
+        gbc.weightx = 1;
+        form.add(komponen, gbc);
+    }
+
     private JPanel buatTombol() {
         JPanel bawah = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
         bawah.setBackground(Theme.BG);
         bawah.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER));
         Tombol batal = new Tombol("Batal", Theme.BG, Theme.MUTED);
         batal.addActionListener(e -> dispose());
-        Tombol pesan = Tombol.emas("PESAN & BAYAR");
+        Tombol pesan = Tombol.emas("LANJUT BAYAR");
         pesan.addActionListener(e -> pesan());
         bawah.add(batal);
         bawah.add(pesan);
@@ -295,6 +278,12 @@ public class DialogPemesanan extends JDialog {
     }
 
     private void pesan() {
+        String nama = kolomNama.getText().trim();
+        if (nama.isEmpty()) {
+            labelError.setText("Nama pelanggan belum diisi.");
+            kolomNama.requestFocusInWindow();
+            return;
+        }
         int jam = jamDipilih();
         if (jam < 0) {
             labelError.setText("Pilih jam mulai terlebih dahulu.");
@@ -311,7 +300,7 @@ public class DialogPemesanan extends JDialog {
         }
 
         JenisPembayaran jenis = JenisPembayaran.values()[comboMetode.getSelectedIndex()];
-        DialogPembayaran dialog = new DialogPembayaran(this, fasilitas, dipilih,
+        DialogPembayaran dialog = new DialogPembayaran(this, fasilitas, nama, dipilih,
                 jam, durasi, jenis.buat());
         dialog.setVisible(true);
         if (dialog.getPemesanan() != null) {

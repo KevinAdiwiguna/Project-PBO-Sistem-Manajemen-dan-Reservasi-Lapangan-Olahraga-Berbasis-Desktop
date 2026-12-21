@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -14,7 +15,7 @@ import javax.swing.JPanel;
 import sportcenter.model.Fasilitas;
 import sportcenter.service.SportCenterService;
 
-/** Katalog seluruh fasilitas. */
+/** Katalog seluruh arena. */
 public class FasilitasPanel extends JPanel {
 
     public FasilitasPanel(MainPanel main) {
@@ -29,7 +30,7 @@ public class FasilitasPanel extends JPanel {
         JLabel kecil = Ui.mono("KATALOG ARENA  •  TARIF SERAGAM", 9);
         kecil.setForeground(Theme.BLUE);
         kecil.setAlignmentX(LEFT_ALIGNMENT);
-        JLabel judul = Ui.label("FASILITAS", Theme.font(Font.BOLD, 26), Theme.INK);
+        JLabel judul = Ui.label("ARENA", Theme.font(Font.BOLD, 26), Theme.INK);
         judul.setAlignmentX(LEFT_ALIGNMENT);
         JLabel sub = Ui.kecil("Pilih arena, lalu tentukan tanggal dan jam bermain.");
         sub.setAlignmentX(LEFT_ALIGNMENT);
@@ -46,12 +47,15 @@ public class FasilitasPanel extends JPanel {
         konten.add(info);
         konten.add(Box.createVerticalStrut(12));
 
+        List<Fasilitas> daftar = SportCenterService.getInstance().getDaftarFasilitas();
         JPanel grid = Ui.transparan();
         grid.setLayout(new GridLayout(0, 3, 12, 12));
-        for (Fasilitas fasilitas : SportCenterService.getInstance().getDaftarFasilitas()) {
+        for (Fasilitas fasilitas : daftar) {
             grid.add(new KartuFasilitas(fasilitas, main));
         }
-        grid.setMaximumSize(new Dimension(Integer.MAX_VALUE, 3 * 218 + 24));
+        int baris = (daftar.size() + 2) / 3;
+        grid.setMaximumSize(new Dimension(Integer.MAX_VALUE,
+                baris * 218 + (baris - 1) * 12));
         konten.add(grid);
         konten.add(Box.createVerticalGlue());
         add(Ui.gulir(konten), BorderLayout.CENTER);

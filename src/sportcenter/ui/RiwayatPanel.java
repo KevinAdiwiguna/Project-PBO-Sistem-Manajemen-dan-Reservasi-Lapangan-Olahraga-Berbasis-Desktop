@@ -1,7 +1,6 @@
 package sportcenter.ui;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -32,7 +31,7 @@ public class RiwayatPanel extends JPanel {
     private final MainPanel main;
     private final SportCenterService service = SportCenterService.getInstance();
     private final DefaultTableModel model = new DefaultTableModel(
-            new Object[]{"Kode", "Arena", "Tanggal", "Jam", "Total", "Status"}, 0) {
+            new Object[]{"Kode", "Pelanggan", "Arena", "Tanggal", "Jam", "Total", "Status"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -58,10 +57,10 @@ public class RiwayatPanel extends JPanel {
         JPanel atas = new JPanel();
         atas.setLayout(new BoxLayout(atas, BoxLayout.Y_AXIS));
         atas.setOpaque(false);
-        JLabel kecil = Ui.mono("AKUN SAYA  •  RIWAYAT", 9);
+        JLabel kecil = Ui.mono("RIWAYAT  •  SEMUA PELANGGAN", 9);
         kecil.setForeground(Theme.BLUE);
         kecil.setAlignmentX(LEFT_ALIGNMENT);
-        JLabel judul = Ui.label("PESANAN SAYA", Theme.font(Font.BOLD, 26), Theme.INK);
+        JLabel judul = Ui.label("RIWAYAT PEMESANAN", Theme.font(Font.BOLD, 26), Theme.INK);
         judul.setAlignmentX(LEFT_ALIGNMENT);
         atas.add(kecil);
         atas.add(judul);
@@ -69,7 +68,7 @@ public class RiwayatPanel extends JPanel {
 
         JPanel statistik = Ui.transparan();
         statistik.setLayout(new GridLayout(1, 3, 12, 0));
-        statistik.add(statCard("PESANAN", nilaiJumlah));
+        statistik.add(statCard("JUMLAH PESANAN", nilaiJumlah));
         statistik.add(statCard("TOTAL JAM", nilaiJam));
         statistik.add(statCard("TOTAL BIAYA", nilaiBiaya));
         statistik.setMaximumSize(new Dimension(Integer.MAX_VALUE, 76));
@@ -97,7 +96,7 @@ public class RiwayatPanel extends JPanel {
 
         JPanel atas = Ui.transparan();
         atas.setLayout(new BorderLayout());
-        JLabel judul = Ui.label("RIWAYAT PEMESANAN", Theme.font(Font.BOLD, 14), Theme.INK);
+        JLabel judul = Ui.label("DAFTAR TRANSAKSI", Theme.font(Font.BOLD, 14), Theme.INK);
         atas.add(judul, BorderLayout.WEST);
         JPanel aksi = Ui.transparan();
         aksi.setLayout(new FlowLayout(FlowLayout.RIGHT, 8, 0));
@@ -131,6 +130,13 @@ public class RiwayatPanel extends JPanel {
         tabel.getTableHeader().setPreferredSize(new Dimension(0, 30));
         tabel.getTableHeader().setReorderingAllowed(false);
         tabel.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        tabel.getColumnModel().getColumn(0).setPreferredWidth(110);
+        tabel.getColumnModel().getColumn(1).setPreferredWidth(140);
+        tabel.getColumnModel().getColumn(2).setPreferredWidth(160);
+        tabel.getColumnModel().getColumn(3).setPreferredWidth(110);
+        tabel.getColumnModel().getColumn(4).setPreferredWidth(90);
+        tabel.getColumnModel().getColumn(5).setPreferredWidth(90);
+        tabel.getColumnModel().getColumn(6).setPreferredWidth(100);
 
         tabel.getSelectionModel().addListSelectionListener(e -> perbaruiTombol());
     }
@@ -142,6 +148,7 @@ public class RiwayatPanel extends JPanel {
         for (Pemesanan pesanan : data) {
             model.addRow(new Object[]{
                     pesanan.getKode(),
+                    pesanan.getNamaPelanggan(),
                     pesanan.getFasilitas().getNama(),
                     Format.tanggal(pesanan.getTanggal()),
                     pesanan.getRentangJam(),
