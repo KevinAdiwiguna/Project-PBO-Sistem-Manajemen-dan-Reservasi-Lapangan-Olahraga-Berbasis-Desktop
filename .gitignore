@@ -1,7 +1,0 @@
-out/
-*.class
-.idea/
-.vscode/*
-!.vscode/settings.json
-
-data/
