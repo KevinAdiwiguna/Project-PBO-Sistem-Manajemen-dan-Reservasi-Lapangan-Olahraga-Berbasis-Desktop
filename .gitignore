@@ -1,0 +1,8 @@
+out/
+*.class
+.idea/
+.vscode/*
+!.vscode/settings.json
+
+# Database dibuat otomatis saat aplikasi pertama dijalankan.
+data/
