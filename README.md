@@ -152,8 +152,11 @@ Semua diagram tersedia dalam PNG (untuk dibaca) dan `.drawio` (bisa diedit di
 
 - **ERD** — [`docs/ERD.png`](docs/ERD.png) / [`docs/ERD.drawio`](docs/ERD.drawio).
   Menampilkan 4 tabel (`FASILITAS`, `FASILITAS_TAMBAHAN`, `PEMESANAN`,
-  `PEMBAYARAN`), relasi 1–N/1–1, nilai enum, dan catatan skema tanpa tabel
-  pengguna.
+  `PEMBAYARAN`) sesuai skema `data/sportcenter.db`. Primary key (PK) dan
+  foreign key (FK) ditandai eksplisit pada atribut: `FASILITAS_TAMBAHAN.id_fasilitas`
+  (PK, FK), `PEMESANAN.id_fasilitas` (FK), dan `PEMBAYARAN.kode_pemesanan`
+  (FK, UNIQUE), lengkap dengan relasi 1–N/1–1, nilai enum, dan catatan skema
+  tanpa tabel pengguna.
 - **Use Case Diagram** — [`docs/USE_CASE.png`](docs/USE_CASE.png) /
   [`docs/USE_CASE.drawio`](docs/USE_CASE.drawio). Aktor **Petugas Loket**,
   use case `Melakukan pemesanan` (`«extend»` dari Melihat katalog arena,
