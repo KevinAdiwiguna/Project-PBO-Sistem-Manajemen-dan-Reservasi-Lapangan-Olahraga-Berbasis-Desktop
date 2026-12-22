@@ -67,6 +67,15 @@ public final class BasisData {
                     s.executeUpdate("DROP TABLE IF EXISTS pengguna");
                 }
             }
+            // Skema lama fasilitas_tambahan memakai primary key gabungan
+            // (id_fasilitas, nama_fasilitas). Migrasikan ke id_fasilitas_tambahan
+            // agar sesuai ERD; isi katalog tambahan akan disemai ulang.
+            if (tabelAda(c, "fasilitas_tambahan")
+                    && !kolomAda(c, "fasilitas_tambahan", "id_fasilitas_tambahan")) {
+                try (Statement s = c.createStatement()) {
+                    s.executeUpdate("DROP TABLE IF EXISTS fasilitas_tambahan");
+                }
+            }
             try (Statement s = c.createStatement()) {
                 s.execute("PRAGMA journal_mode = WAL");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS fasilitas ("
@@ -80,10 +89,10 @@ public final class BasisData {
                         + "ikon TEXT, "
                         + "deskripsi TEXT)");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS fasilitas_tambahan ("
+                        + "id_fasilitas_tambahan INTEGER PRIMARY KEY AUTOINCREMENT, "
                         + "id_fasilitas TEXT NOT NULL "
                         + "REFERENCES fasilitas(id_fasilitas) ON DELETE CASCADE, "
-                        + "nama_fasilitas TEXT NOT NULL, "
-                        + "PRIMARY KEY (id_fasilitas, nama_fasilitas))");
+                        + "nama_fasilitas TEXT NOT NULL)");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS pemesanan ("
                         + "kode_pemesanan TEXT PRIMARY KEY, "
                         + "nama_pelanggan TEXT NOT NULL, "
@@ -152,44 +161,61 @@ public final class BasisData {
 
     // --------------------------------------------------------------- fasilitas
 
-    /** Menyalin katalog arena ke database sekali saja. */
+    /** Menyalin katalog arena dan fasilitas tambahannya bila belum ada. */
     public static void semaiFasilitas(List<Fasilitas> daftar) {
         try (Connection c = buka()) {
-            try (Statement s = c.createStatement();
-                 ResultSet r = s.executeQuery("SELECT COUNT(*) FROM fasilitas")) {
-                if (r.next() && r.getInt(1) > 0) {
-                    return;
+            boolean fasilitasKosong;
+            boolean tambahanKosong;
+            try (Statement s = c.createStatement()) {
+                try (ResultSet r = s.executeQuery("SELECT COUNT(*) FROM fasilitas")) {
+                    fasilitasKosong = r.next() && r.getInt(1) == 0;
                 }
+                try (ResultSet r = s.executeQuery(
+                        "SELECT COUNT(*) FROM fasilitas_tambahan")) {
+                    tambahanKosong = r.next() && r.getInt(1) == 0;
+                }
+            }
+            if (!fasilitasKosong && !tambahanKosong) {
+                return;
             }
             c.setAutoCommit(false);
-            String sql = "INSERT INTO fasilitas (id_fasilitas, nama, kategori, "
-                    + "jam_buka, jam_tutup, tarif_per_jam, ikon, deskripsi) "
-                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                for (Fasilitas f : daftar) {
-                    ps.setString(1, f.getId());
-                    ps.setString(2, f.getNama());
-                    ps.setString(3, f.getKategori().name());
-                    ps.setInt(4, f.getJamBuka());
-                    ps.setInt(5, f.getJamTutup());
-                    ps.setInt(6, f.getHargaPerJam());
-                    ps.setString(7, f.getIkon());
-                    ps.setString(8, f.getDeskripsi());
-                    ps.executeUpdate();
-                }
-            }
-            String sqlTambahan = "INSERT INTO fasilitas_tambahan "
-                    + "(id_fasilitas, nama_fasilitas) VALUES (?, ?)";
-            try (PreparedStatement ps = c.prepareStatement(sqlTambahan)) {
-                for (Fasilitas f : daftar) {
-                    for (String tambahan : f.getFasilitasTambahan()) {
-                        ps.setString(1, f.getId());
-                        ps.setString(2, tambahan);
-                        ps.executeUpdate();
+            try {
+                if (fasilitasKosong) {
+                    String sql = "INSERT INTO fasilitas (id_fasilitas, nama, "
+                            + "kategori, jam_buka, jam_tutup, tarif_per_jam, "
+                            + "ikon, deskripsi) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                    try (PreparedStatement ps = c.prepareStatement(sql)) {
+                        for (Fasilitas f : daftar) {
+                            ps.setString(1, f.getId());
+                            ps.setString(2, f.getNama());
+                            ps.setString(3, f.getKategori().name());
+                            ps.setInt(4, f.getJamBuka());
+                            ps.setInt(5, f.getJamTutup());
+                            ps.setInt(6, f.getHargaPerJam());
+                            ps.setString(7, f.getIkon());
+                            ps.setString(8, f.getDeskripsi());
+                            ps.executeUpdate();
+                        }
                     }
                 }
+                if (tambahanKosong) {
+                    String sqlTambahan = "INSERT INTO fasilitas_tambahan "
+                            + "(id_fasilitas, nama_fasilitas) VALUES (?, ?)";
+                    try (PreparedStatement ps = c.prepareStatement(sqlTambahan)) {
+                        for (Fasilitas f : daftar) {
+                            for (String tambahan : f.getFasilitasTambahan()) {
+                                ps.setString(1, f.getId());
+                                ps.setString(2, tambahan);
+                                ps.executeUpdate();
+                            }
+                        }
+                    }
+                }
+                c.commit();
+            } catch (SQLException e) {
+                c.rollback();
+                throw e;
             }
-            c.commit();
         } catch (SQLException e) {
             throw new IllegalStateException("Gagal menyimpan fasilitas: "
                     + e.getMessage(), e);

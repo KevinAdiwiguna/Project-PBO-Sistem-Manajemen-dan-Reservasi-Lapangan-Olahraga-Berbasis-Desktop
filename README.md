@@ -109,7 +109,8 @@ tabelnya dibuat otomatis saat aplikasi pertama kali dijalankan, lengkap
 dengan seed 8 arena dan 3 contoh pemesanan:
 
 - `fasilitas` — 8 arena, kategori hanya `INDOOR`/`OUTDOOR`.
-- `fasilitas_tambahan` — daftar fasilitas tambahan tiap arena.
+- `fasilitas_tambahan` — `id_fasilitas_tambahan` (PK), `id_fasilitas` (FK ke
+  `fasilitas`), `nama_fasilitas`.
 - `pemesanan` — `kode_pemesanan`, `nama_pelanggan`, `id_fasilitas`, `tanggal`,
   `jam_mulai`, `durasi`, `total`, `status`, `dibuat`.
 - `pembayaran` — `id_pembayaran`, `kode_pemesanan` (unik), `metode`, `tujuan`,
@@ -127,6 +128,9 @@ Catatan penting:
   `id_pengguna`) ditemukan, `BasisData.siapkan()` otomatis menghapus dan
   membangun ulang tabel berisi data demo. Data lama berbasis akun tidak
   dimigrasikan karena skemanya sudah tidak dipakai.
+- Tabel `fasilitas_tambahan` versi lama (PK gabungan) otomatis dibangun ulang
+  dengan kolom `id_fasilitas_tambahan` lalu diisi ulang dari katalog, tanpa
+  menghapus data pemesanan dan pembayaran.
 
 Contoh query:
 
@@ -153,10 +157,11 @@ Semua diagram tersedia dalam PNG (untuk dibaca) dan `.drawio` (bisa diedit di
 - **ERD** — [`docs/ERD.png`](docs/ERD.png) / [`docs/ERD.drawio`](docs/ERD.drawio).
   Menampilkan 4 tabel (`FASILITAS`, `FASILITAS_TAMBAHAN`, `PEMESANAN`,
   `PEMBAYARAN`) sesuai skema `data/sportcenter.db`. Primary key (PK) dan
-  foreign key (FK) ditandai eksplisit pada atribut: `FASILITAS_TAMBAHAN.id_fasilitas`
-  (PK, FK), `PEMESANAN.id_fasilitas` (FK), dan `PEMBAYARAN.kode_pemesanan`
-  (FK, UNIQUE), lengkap dengan relasi 1–N/1–1, nilai enum, dan catatan skema
-  tanpa tabel pengguna.
+  foreign key (FK) ditandai eksplisit pada atribut:
+  `FASILITAS_TAMBAHAN.id_fasilitas_tambahan` (PK),
+  `FASILITAS_TAMBAHAN.id_fasilitas` (FK), `PEMESANAN.id_fasilitas` (FK), dan
+  `PEMBAYARAN.kode_pemesanan` (FK, UNIQUE), lengkap dengan relasi 1–N/1–1,
+  nilai enum, dan catatan skema tanpa tabel pengguna.
 - **Use Case Diagram** — [`docs/USE_CASE.png`](docs/USE_CASE.png) /
   [`docs/USE_CASE.drawio`](docs/USE_CASE.drawio). Aktor **Petugas Loket**,
   use case `Melakukan pemesanan` (`«extend»` dari Melihat katalog arena,
