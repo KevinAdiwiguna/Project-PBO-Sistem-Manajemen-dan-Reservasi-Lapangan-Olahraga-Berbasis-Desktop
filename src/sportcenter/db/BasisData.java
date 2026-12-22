@@ -57,7 +57,8 @@ public final class BasisData {
         try (Connection c = buka()) {
             // Database versi lama masih punya login (tabel pengguna). Karena
             // data hanya contoh, skema lama dibuat ulang mengikuti versi baru.
-            if (kolomAda(c, "pemesanan", "id_pengguna")) {
+            if (kolomAda(c, "pemesanan", "id_pengguna")
+                    || tabelAda(c, "pengguna")) {
                 try (Statement s = c.createStatement()) {
                     s.executeUpdate("DROP TABLE IF EXISTS pembayaran");
                     s.executeUpdate("DROP TABLE IF EXISTS pemesanan");
@@ -112,6 +113,18 @@ public final class BasisData {
         } catch (SQLException e) {
             throw new IllegalStateException("Gagal menyiapkan database: "
                     + e.getMessage(), e);
+        }
+    }
+
+    private static boolean tabelAda(Connection c, String tabel)
+            throws SQLException {
+        String sql = "SELECT 1 FROM sqlite_master "
+                + "WHERE type = 'table' AND name = ? LIMIT 1";
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, tabel);
+            try (ResultSet r = ps.executeQuery()) {
+                return r.next();
+            }
         }
     }
 
